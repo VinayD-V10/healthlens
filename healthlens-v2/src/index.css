@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  HealthLens design tokens
+  Ink      #0E2A33  deep blue-green for text and the hero band
+  Pulse    #0F7F6E  clinical green (primary actions, links)
+  Turmeric #F2B33D  warm highlight (tips, focus, "today")
+  Alert    #D6344A  urgent warning signs only
+  Paper    #F5F8F7  cool off-white page background
+  Type: Bricolage Grotesque (headlines) + Atkinson Hyperlegible Next (body; designed for low-vision legibility)
+*/
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink: #0e2a33;
+  --color-ink-soft: #163a44;
+  --color-turmeric: #f2b33d;
+  --color-turmeric-soft: #fdf1d6;
+  --color-alert: #d6344a;
+  --color-paper: #f5f8f7;
+
+  /* Brand green replaces the default teal scale so every page picks it up */
+  --color-teal-50: #ecf7f4;
+  --color-teal-100: #d2eee7;
+  --color-teal-200: #a7ddd0;
+  --color-teal-300: #6fc5b2;
+  --color-teal-400: #38a894;
+  --color-teal-500: #178f7d;
+  --color-teal-600: #0f7f6e;
+  --color-teal-700: #0c6659;
+  --color-teal-800: #0b5148;
+  --color-teal-900: #0a423b;
+  --color-teal-950: #052621;
+
+  /* Neutrals tinted toward the ink colour instead of cold blue-grey */
+  --color-slate-50: #f5f8f7;
+  --color-slate-100: #e9efed;
+  --color-slate-200: #d9e3e0;
+  --color-slate-300: #b8c7c3;
+  --color-slate-400: #8a9e9a;
+  --color-slate-500: #627773;
+  --color-slate-600: #4a5e5b;
+  --color-slate-700: #354946;
+  --color-slate-800: #1f3436;
+  --color-slate-900: #12272b;
+  --color-slate-950: #0a191c;
+
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pulse-line: pulse-line 2.4s ease-in-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pulse-line {
+    0%, 100% { stroke-dashoffset: 0; }
+    50% { stroke-dashoffset: 60; }
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: hidden;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  p { text-wrap: pretty; }
+
+  :focus-visible {
+    outline: 3px solid var(--color-turmeric);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+  ::selection {
+    background: var(--color-turmeric-soft);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) { .container-page { padding-inline: 1.5rem; } }
+  @media (min-width: 1024px) { .container-page { padding-inline: 2rem; } }
+
+  /* Fine grid used on the hero band, evokes chart paper */
+  .grid-paper {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
