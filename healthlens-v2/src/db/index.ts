@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { sql } from 'drizzle-orm';
+import { getTableName, is, sql } from 'drizzle-orm';
+import { PgTable } from 'drizzle-orm/pg-core';
 import { drizzle as drizzlePg, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
 import { PGlite } from '@electric-sql/pglite';
@@ -11,7 +12,7 @@ import * as schema from './schema.ts';
 /**
  * HealthLens database
  *
- * - If SQL_HOST (or DATABASE_URL) is set, HealthLens connects to that PostgreSQL server.
+ * - If SQL_HOST (or DATABASE_URL / POSTGRES_URL) is set, HealthLens connects to that PostgreSQL server.
  * - Otherwise it runs an embedded PostgreSQL (PGlite) stored in ./.data/pglite, so the
  *   whole site works out of the box with `npm install && npm run dev` — no setup needed.
  */
@@ -26,19 +27,21 @@ export const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(PROJECT_ROOT, '.data'));
 const MIGRATIONS_FOLDER = path.join(PROJECT_ROOT, 'drizzle');
 
-export const usingExternalPostgres = Boolean(process.env.DATABASE_URL?.trim() || process.env.SQL_HOST?.trim());
+export const databaseUrl = process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || '';
+export const usingExternalPostgres = Boolean(databaseUrl || process.env.SQL_HOST?.trim());
+// On Vercel many small copies of the server can run at once, so each keeps few connections.
+const POOL_SIZE = process.env.VERCEL ? 3 : 10;
 
 export const createPool = () => {
   if (!global._postgresPool) {
-    const connectionString = process.env.DATABASE_URL?.trim();
-    global._postgresPool = connectionString
-      ? new Pool({ connectionString, max: 10, connectionTimeoutMillis: 15000 })
+    global._postgresPool = databaseUrl
+      ? new Pool({ connectionString: databaseUrl, max: POOL_SIZE, idleTimeoutMillis: 10000, connectionTimeoutMillis: 15000 })
       : new Pool({
           host: process.env.SQL_HOST,
           user: process.env.SQL_USER,
           password: process.env.SQL_PASSWORD,
           database: process.env.SQL_DB_NAME,
-          max: 10,
+          max: POOL_SIZE,
           connectionTimeoutMillis: 15000,
         });
 
@@ -85,7 +88,20 @@ export function initDatabase(): Promise<void> {
 
       const { seedDatabase } = await import('./seed.ts');
       await seedDatabase();
+      if (usingExternalPostgres) await lockTables();
     })();
   }
   return initPromise;
+}
+
+/**
+ * Some hosts, such as Supabase, also publish tables through their own web API.
+ * Row level security with no rules blocks that. HealthLens connects as the table owner, so it is not affected.
+ */
+async function lockTables() {
+  const found = (await db.execute(sql`select tablename from pg_tables where schemaname = 'public' and tableowner = current_user and not rowsecurity`)) as unknown as { rows: Array<{ tablename: string }> };
+  const ours = new Set(['library_meta', ...Object.values(schema).filter((t) => is(t, PgTable)).map((t) => getTableName(t as PgTable))]);
+  for (const { tablename } of found.rows) {
+    if (ours.has(tablename)) await db.execute(sql`alter table ${sql.identifier(tablename)} enable row level security`);
+  }
 }

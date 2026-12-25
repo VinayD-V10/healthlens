@@ -5,7 +5,7 @@ import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { adminAuth } from '../../lib/firebase-admin.ts';
 import { getOrCreateFirebaseUser, getUserById } from '../../db/users.ts';
-import { DATA_DIR } from '../../db/index.ts';
+import { DATA_DIR, databaseUrl } from '../../db/index.ts';
 
 // When JWT_SECRET is not set, generate one once and keep it in ./.data so that
 // users stay signed in across server restarts.
@@ -27,7 +27,11 @@ function loadOrCreateFallbackSecret(): string {
   return secret;
 }
 
-const FALLBACK_JWT_SECRET = loadOrCreateFallbackSecret();
+// A hosted server has no lasting disk. There the secret is derived from the private database address,
+// so every copy of the server agrees on it and it never leaves the host.
+const FALLBACK_JWT_SECRET = databaseUrl
+  ? crypto.createHmac('sha256', databaseUrl).update('healthlens-sign-in-v1').digest('hex')
+  : loadOrCreateFallbackSecret();
 
 export function getJwtSecret(): string {
   return process.env.JWT_SECRET?.trim() || FALLBACK_JWT_SECRET;
@@ -93,7 +97,7 @@ async function resolveUserFromToken(token: string): Promise<AuthenticatedUser | 
   // Verify Firebase ID token via Firebase Admin SDK
   try {
     const decodedFirebase = await adminAuth.verifyIdToken(token);
-    if (decodedFirebase?.uid && decodedFirebase?.email) {
+    if (decodedFirebase?.uid && decodedFirebase?.email && decodedFirebase.email_verified) {
       const user = await getOrCreateFirebaseUser(
         decodedFirebase.uid,
         decodedFirebase.email,

@@ -67,9 +67,19 @@ Keep the key secret. Never put it in GitHub or in a chat. What people type will 
 | `/api/ai` shows `{"enabled":false}` | The key is missing or you have not redeployed. Repeat Step 5. |
 | The new version is broken | In Vercel, open Deployments, find the older one and choose **Instant Rollback**. |
 
-## What does not work yet
+## Step 6: Turn on login, saved guides, the contact form and the admin page
 
-Login, saved guides, the contact form and the admin page need a separate server and a database. Everything else works without them.
+These need a database. Vercel can add a free one, and you never have to copy a password.
+
+1. In Vercel, open `healthlens-v2`, then **Storage**, then **Create Database**.
+2. Choose **Neon** (Postgres), the **Singapore** region and the **Free** plan.
+3. Connect it to the project `healthlens-v2`. Leave the variable names as they are.
+4. Go to **Deployments**, open the menu on the newest one and choose **Redeploy**.
+5. Open https://healthlens-v2.vercel.app/api/health. It should show `"ok":true`.
+6. On the website, choose **Sign in** and create your own account.
+7. To become admin: in Vercel, open **Settings**, then **Environment Variables**. Add `ADMIN_EMAIL` with the email you signed up with, then redeploy.
+
+Until you do this, search, guides and first aid still work.
 
 ## Before you share it widely
 

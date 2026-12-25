@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { db } from './index.ts';
 import { roles, users } from './schema.ts';
 
-const INITIAL_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'vinay8046d@gmail.com').trim().toLowerCase();
+const INITIAL_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 
 export async function ensureRoleId(roleName: 'user' | 'admin'): Promise<number | null> {
   try {
@@ -80,6 +80,8 @@ export async function getOrCreateFirebaseUser(
         .update(users)
         .set({
           uid,
+          // Google has proved who owns this email. A password set earlier may belong to someone else.
+          passwordHash: null,
           avatarUrl: avatarUrl ?? existingByEmail[0].avatarUrl,
           updatedAt: new Date(),
         })
@@ -88,7 +90,7 @@ export async function getOrCreateFirebaseUser(
       return updated[0];
     }
 
-    const isDefaultAdmin = normalizedEmail === INITIAL_ADMIN_EMAIL;
+    const isDefaultAdmin = Boolean(INITIAL_ADMIN_EMAIL) && normalizedEmail === INITIAL_ADMIN_EMAIL;
     const assignedRole: 'admin' | 'user' = isDefaultAdmin ? 'admin' : 'user';
     const roleId = await ensureRoleId(assignedRole);
 
@@ -141,4 +143,14 @@ export async function getUserByEmail(email: string) {
     console.error('Database query failed in getUserByEmail:', error);
     throw new Error('Unable to look up account. Please try again.', { cause: error });
   }
+}
+
+/** Makes an existing account an admin. Returns false if nobody has signed up with that email yet. */
+export async function promoteToAdmin(email: string): Promise<boolean> {
+  const user = await getUserByEmail(email);
+  if (!user) return false;
+  if (user.role !== 'admin') {
+    await db.update(users).set({ role: 'admin', roleId: await ensureRoleId('admin'), updatedAt: new Date() }).where(eq(users.id, user.id));
+  }
+  return true;
 }

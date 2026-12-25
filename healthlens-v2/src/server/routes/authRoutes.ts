@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import { desc, eq } from 'drizzle-orm';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
-import { db } from '../../db/index.ts';
+import { db, usingExternalPostgres } from '../../db/index.ts';
 import {
   articles,
   bookmarks,
@@ -58,9 +58,9 @@ router.post('/register', authLimiter, async (req, res) => {
       return res.status(409).json({ error: 'An account with this email already exists. Please sign in instead.' });
     }
 
-    const existingUsersCount = await db.select({ id: users.id }).from(users).limit(1);
-    const isInitialAdmin =
-      normalizedEmail === (process.env.ADMIN_EMAIL || 'vinay8046d@gmail.com').trim().toLowerCase() || existingUsersCount.length === 0;
+    // On your own computer the first account is the admin. On the public website nobody becomes admin by
+    // signing up, because the email is not checked. See scripts/setup-db.ts.
+    const isInitialAdmin = !usingExternalPostgres && (await db.select({ id: users.id }).from(users).limit(1)).length === 0;
     const assignedRole: 'admin' | 'user' = isInitialAdmin ? 'admin' : 'user';
     const roleId = await ensureRoleId(assignedRole);
 

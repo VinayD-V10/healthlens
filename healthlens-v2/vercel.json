@@ -1,6 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "functions": { "api/ai.js": { "maxDuration": 30 } },
-  "rewrites": [{ "source": "/((?!api/|assets/|src/).*)", "destination": "/index.html" }]
+  "regions": ["sin1"],
+  "functions": {
+    "api/ai.js": { "maxDuration": 30 },
+    "api/index.js": { "maxDuration": 30, "includeFiles": "server-dist/**" }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/((?!api/|assets/|src/).*)", "destination": "/index.html" }
+  ]
 }

@@ -21,7 +21,7 @@ The first time it starts, HealthLens creates its own database in the `.data` fol
 
 The **first account you create** (Sign in → Create account) becomes the admin. Once you're signed in, a dashboard icon appears in the header. From there you can add or edit conditions, symptoms, categories, articles and resources, manage users, read feedback, and see anonymous search analytics with CSV export.
 
-You can also set `ADMIN_EMAIL` in `.env` so a particular email always gets the admin role.
+This applies only on your own computer. On a hosted database nobody becomes admin by signing up. Create your account first, set `ADMIN_EMAIL` to its email on the host, then redeploy.
 
 ### Production
 
@@ -35,7 +35,7 @@ npm start
 Set the project's Root Directory to `healthlens-v2`. Vercel then builds the site by itself. Search, all guides, first aid and the symptom explorer run inside the website, so they work without the server and offline after the first visit.
 
 - **AI search and answers:** add `GEMINI_API_KEY` under *Settings → Environment Variables* in Vercel, then redeploy. The words people type are sent to Google Gemini, so say this in your privacy notice.
-- **Accounts, saved guides, feedback and the admin dashboard** need the Express server and a PostgreSQL database. They are not part of the Vercel site.
+- **Accounts, saved guides, feedback and the admin dashboard** turn on when a PostgreSQL database is connected in Vercel under *Storage* and the site is redeployed. `api/index.js` runs the Express server there. The build creates the tables and loads the library.
 
 Search wording is in `src/shared/symptomPhrases.ts`, first-aid steps are in `src/shared/firstAid.ts` and added guides are in `src/db/seed-data/more/`. Raise `LIBRARY_VERSION` in `src/shared/library.ts` after adding guides.
 
@@ -49,9 +49,9 @@ Copy `.env.example` to `.env`. Every setting is optional.
 |---|---|
 | `GEMINI_API_KEY` | Turns on Gemini for the AI assistant. Without it, the assistant answers from the HealthLens library and still flags emergency signs. |
 | `GEMINI_MODEL` | Gemini model to use (default `gemini-flash-latest`). |
-| `JWT_SECRET` | Signs login sessions. If you leave it out, one is generated and saved in `.data/`. |
-| `ADMIN_EMAIL` | This email always gets the admin role. |
-| `DATABASE_URL` or `SQL_HOST`/`SQL_USER`/`SQL_PASSWORD`/`SQL_DB_NAME` | Use your own PostgreSQL instead of the built-in database. Tables and starter content are created automatically. |
+| `JWT_SECRET` | Signs login sessions. If you leave it out, one is created for you. |
+| `ADMIN_EMAIL` | Hosted database: the account with this email becomes an admin at the next deploy. |
+| `DATABASE_URL`, `POSTGRES_URL` or `SQL_HOST`/`SQL_USER`/`SQL_PASSWORD`/`SQL_DB_NAME` | Use your own PostgreSQL instead of the built-in database. Tables and starter content are created automatically. |
 | `PORT` | Server port (default 3000). |
 
 **Google sign-in** uses the Firebase project in `firebase-applet-config.json`. Sign-in only works on domains listed in that project's Firebase Console under *Authentication → Settings → Authorized domains*. `localhost` is allowed by default; add your real domain when you deploy. Email/password accounts work everywhere without any setup.
