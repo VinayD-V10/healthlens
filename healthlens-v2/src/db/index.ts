@@ -12,7 +12,7 @@ import * as schema from './schema.ts';
 /**
  * HealthLens database
  *
- * - If SQL_HOST (or DATABASE_URL / POSTGRES_URL) is set, HealthLens connects to that PostgreSQL server.
+ * - If SQL_HOST (or DATABASE_URL / HEALTHLENS_DATABASE_URL / POSTGRES_URL) is set, HealthLens connects to that PostgreSQL server.
  * - Otherwise it runs an embedded PostgreSQL (PGlite) stored in ./.data/pglite, so the
  *   whole site works out of the box with `npm install && npm run dev` — no setup needed.
  */
@@ -27,7 +27,7 @@ export const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(PROJECT_ROOT, '.data'));
 const MIGRATIONS_FOLDER = path.join(PROJECT_ROOT, 'drizzle');
 
-export const databaseUrl = process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || '';
+export const databaseUrl = process.env.DATABASE_URL?.trim() || process.env.HEALTHLENS_DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || '';
 export const usingExternalPostgres = Boolean(databaseUrl || process.env.SQL_HOST?.trim());
 // On Vercel many small copies of the server can run at once, so each keeps few connections.
 const POOL_SIZE = process.env.VERCEL ? 3 : 10;

@@ -4,7 +4,7 @@
  */
 import 'dotenv/config';
 
-if (process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || process.env.SQL_HOST?.trim()) {
+if (process.env.DATABASE_URL?.trim() || process.env.HEALTHLENS_DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || process.env.SQL_HOST?.trim()) {
   const { createPool, initDatabase } = await import('../src/db/index.ts');
   const { promoteToAdmin } = await import('../src/db/users.ts');
   try {

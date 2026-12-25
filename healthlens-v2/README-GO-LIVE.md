@@ -73,7 +73,7 @@ These need a database. Vercel can add a free one, and you never have to copy a p
 
 1. In Vercel, open `healthlens-v2`, then **Storage**, then **Create Database**.
 2. Choose **Neon** (Postgres), the **Singapore** region and the **Free** plan.
-3. Connect it to the project `healthlens-v2`. Leave the variable names as they are.
+3. Connect it to the project `healthlens-v2`. If it asks for a name prefix, leave it empty or use `HEALTHLENS`.
 4. Go to **Deployments**, open the menu on the newest one and choose **Redeploy**.
 5. Open https://healthlens-v2.vercel.app/api/health. It should show `"ok":true`.
 6. On the website, choose **Sign in** and create your own account.

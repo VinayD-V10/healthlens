@@ -51,7 +51,7 @@ Copy `.env.example` to `.env`. Every setting is optional.
 | `GEMINI_MODEL` | Gemini model to use (default `gemini-flash-latest`). |
 | `JWT_SECRET` | Signs login sessions. If you leave it out, one is created for you. |
 | `ADMIN_EMAIL` | Hosted database: the account with this email becomes an admin at the next deploy. |
-| `DATABASE_URL`, `POSTGRES_URL` or `SQL_HOST`/`SQL_USER`/`SQL_PASSWORD`/`SQL_DB_NAME` | Use your own PostgreSQL instead of the built-in database. Tables and starter content are created automatically. |
+| `DATABASE_URL`, `HEALTHLENS_DATABASE_URL`, `POSTGRES_URL` or `SQL_HOST`/`SQL_USER`/`SQL_PASSWORD`/`SQL_DB_NAME` | Use your own PostgreSQL instead of the built-in database. Tables and starter content are created automatically. |
 | `PORT` | Server port (default 3000). |
 
 **Google sign-in** uses the Firebase project in `firebase-applet-config.json`. Sign-in only works on domains listed in that project's Firebase Console under *Authentication → Settings → Authorized domains*. `localhost` is allowed by default; add your real domain when you deploy. Email/password accounts work everywhere without any setup.
