@@ -125,7 +125,7 @@ export function CategoriesPage() {
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
-                        <span>Reviewed {disease.lastReviewedAt}</span>
+                        <span>Updated {disease.lastReviewedAt}</span>
                         {disease.isUrgentWarning && (
                           <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-400 font-medium">
                             <AlertTriangle className="w-3.5 h-3.5" />

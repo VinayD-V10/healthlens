@@ -1,10 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Bookmark, BookmarkCheck, GitCompareArrows, Search, X } from 'lucide-react';
-import { api } from '../services/api';
+import { ArrowRight, Bookmark, BookmarkCheck, GitCompareArrows, Search, Sparkles, X } from 'lucide-react';
+import { api, askAi, hasAi, type AiSearch } from '../services/api';
 import type { Category, Disease } from '../types/health';
 import { useAuth } from '../context/AuthContext';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer';
+import { EmergencyBanner } from '../components/EmergencyBanner';
+import { findFirstAid } from '../shared/firstAid.ts';
+
+interface SearchReply {
+  diseases: Disease[];
+  understood?: { symptomSlugs: string[]; corrections: [string, string][] };
+}
 
 const QUICK_SUGGESTIONS = [
   'blood pressure',
@@ -15,6 +22,8 @@ const QUICK_SUGGESTIONS = [
   'tiredness',
   'heartburn',
   'itchy skin',
+  'I keep sneezing',
+  'pet dard aur ulti',
 ];
 
 export function SearchPage() {
@@ -29,6 +38,10 @@ export function SearchPage() {
   const [diseases, setDiseases] = useState<Disease[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [understood, setUnderstood] = useState<SearchReply['understood']>();
+  const [aiTerms, setAiTerms] = useState<string[]>([]);
+  const activeQuery = searchParams.get('q') || '';
+  const firstAid = useMemo(() => findFirstAid(activeQuery, understood?.symptomSlugs ?? []), [activeQuery, understood]);
 
   useEffect(() => {
     setQueryInput(searchParams.get('q') || '');
@@ -50,16 +63,35 @@ export function SearchPage() {
     const q = searchParams.get('q') || '';
     const cat = searchParams.get('category') || 'all';
 
-    api
-      .get<{ diseases: Disease[] }>('/diseases', {
+    setAiTerms([]);
+    setUnderstood(undefined);
+
+    const run = (also?: string) =>
+      api.get<SearchReply>('/diseases', {
         params: {
           q: q || undefined,
+          also,
           category: cat !== 'all' ? cat : undefined,
-          log: q.trim().length >= 2 ? 'true' : undefined,
+          log: q.trim().length >= 2 && !also ? 'true' : undefined,
         },
-      })
-      .then((res) => {
-        if (active) setDiseases(res.data.diseases);
+      });
+
+    run()
+      .then(async (res) => {
+        if (!active) return;
+        setDiseases(res.data.diseases);
+        setUnderstood(res.data.understood);
+        setLoading(false);
+        // The built-in search answers at once. For longer sentences or no match, AI then refines the results.
+        const needsAi = q.trim().split(/\s+/).length >= 3 || (q.trim().length > 2 && res.data.diseases.length === 0);
+        if (!needsAi || findFirstAid(q, []).some((g) => g.id === 'mental-health') || !(await hasAi())) return;
+        const ai = await askAi<AiSearch>({ task: 'search', question: q });
+        if (!active || !ai?.terms?.length) return;
+        const better = await run(ai.terms.join('|'));
+        if (!active || !better.data.diseases.length) return;
+        setDiseases(better.data.diseases);
+        setUnderstood(better.data.understood);
+        setAiTerms(ai.terms);
       })
       .catch(() => {
         if (active) setError('Something went wrong. Please try again.');
@@ -92,9 +124,11 @@ export function SearchPage() {
           Disease Search
         </h1>
         <p className="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-300">
-          Search by disease name, symptom, or keyword to read reliable plain-language health guides.
+          Describe how you feel in your own words, in English or Hinglish. Spelling mistakes are fine.
         </p>
       </div>
+
+      <EmergencyBanner guides={firstAid} />
 
       {/* Search Bar & Category Filter */}
       <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
@@ -105,7 +139,7 @@ export function SearchPage() {
               type="search"
               value={queryInput}
               onChange={(e) => setQueryInput(e.target.value)}
-              placeholder="Try 'asthma', 'shortness of breath', 'blood pressure', or 'iron'..."
+              placeholder="Try “I keep sneezing” or “pet dard”"
               aria-label="Search diseases or symptoms"
               className="w-full h-12 pl-11 pr-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:outline-none text-sm sm:text-base"
             />
@@ -132,7 +166,7 @@ export function SearchPage() {
         </form>
 
         {/* Category Filter Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+        <div className="flex sm:flex-wrap items-center gap-1.5 pt-1 overflow-x-auto sm:overflow-visible -mx-5 px-5 sm:mx-0 sm:px-0 [&>button]:shrink-0">
           <button
             type="button"
             onClick={() => applyFilters(queryInput, 'all')}
@@ -161,7 +195,7 @@ export function SearchPage() {
         </div>
 
         {/* Helpful suggestions */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+        <div className={`${activeQuery ? 'hidden sm:flex' : 'flex'} flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400`}>
           <span>Suggestions:</span>
           {QUICK_SUGGESTIONS.map((term) => (
             <button
@@ -179,12 +213,19 @@ export function SearchPage() {
         </div>
       </div>
 
+      {aiTerms.length > 0 && (
+        <p className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
+          <Sparkles className="w-4 h-4 mt-0.5 text-teal-700 dark:text-teal-300 shrink-0" />
+          <span>AI (Google Gemini) understood: {aiTerms.join(', ')}</span>
+        </p>
+      )}
+
       {/* Results Header */}
       <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
         <span className="tabular-nums">
           {loading
             ? 'Searching HealthLens library...'
-            : `${diseases.length} ${diseases.length === 1 ? 'disease' : 'diseases'} found`}
+            : `${diseases.length} ${diseases.length === 1 ? 'guide' : 'guides'} found${activeQuery ? '. These are not a diagnosis.' : ''}`}
         </span>
         {(searchParams.get('q') || selectedCategory !== 'all') && (
           <button
@@ -222,8 +263,8 @@ export function SearchPage() {
             No diseases found.
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-            Try searching with a simpler word like &ldquo;cough&rdquo;, &ldquo;heart&rdquo;, or
-            &ldquo;diabetes&rdquo;, or browse by category.
+            Try the main symptom, such as &ldquo;cough&rdquo; or &ldquo;pet dard&rdquo;. If you feel
+            seriously unwell, do not keep searching. Call 112 or see a doctor.
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <button
@@ -257,7 +298,7 @@ export function SearchPage() {
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-2">
                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {disease.category?.name} · Reviewed {disease.lastReviewedAt}
+                      {disease.category?.name} · Updated {disease.lastReviewedAt}
                     </span>
                     <div className="flex items-center gap-1 shrink-0">
                       <button
@@ -298,6 +339,11 @@ export function SearchPage() {
                   <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {disease.summary}
                   </p>
+                  {disease.matchedSymptoms && disease.matchedSymptoms.length > 0 && (
+                    <p className="mt-3 text-sm text-teal-800 dark:text-teal-300">
+                      <span className="font-semibold">Matches:</span> {disease.matchedSymptoms.join(', ')}
+                    </p>
+                  )}
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">

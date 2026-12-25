@@ -1,6 +1,6 @@
 # HealthLens — health, explained plainly
 
-HealthLens is a health-education website. It has plain-English guides to 31 common conditions, a symptom explorer, prevention habits, articles and FAQs, emergency warning signs, an AI assistant, user accounts and an admin dashboard.
+HealthLens is a health-education website. It has plain-English guides to over 200 conditions, a symptom explorer, prevention habits, articles and FAQs, emergency warning signs, an AI assistant, user accounts and an admin dashboard.
 
 > **Medical education notice:** HealthLens gives general health information. It does not diagnose and does not replace a doctor.
 
@@ -15,7 +15,7 @@ npm run dev
 
 Open **http://localhost:3000**. That's all: no database setup and no API keys.
 
-The first time it starts, HealthLens creates its own database in the `.data` folder and loads the starter library (31 conditions, 62 symptoms, 10 prevention guides, 8 articles, FAQs and trusted sources).
+The first time it starts, HealthLens creates its own database in the `.data` folder and loads the starter library (over 200 conditions, 150 symptoms, 10 prevention guides, 8 articles, FAQs and trusted sources).
 
 ### Become the admin
 
@@ -29,6 +29,17 @@ You can also set `ADMIN_EMAIL` in `.env` so a particular email always gets the a
 npm run build
 npm start
 ```
+
+## Put it on Vercel
+
+Set the project's Root Directory to `healthlens-v2`. Vercel then builds the site by itself. Search, all guides, first aid and the symptom explorer run inside the website, so they work without the server and offline after the first visit.
+
+- **AI search and answers:** add `GEMINI_API_KEY` under *Settings → Environment Variables* in Vercel, then redeploy. The words people type are sent to Google Gemini, so say this in your privacy notice.
+- **Accounts, saved guides, feedback and the admin dashboard** need the Express server and a PostgreSQL database. They are not part of the Vercel site.
+
+Search wording is in `src/shared/symptomPhrases.ts`, first-aid steps are in `src/shared/firstAid.ts` and added guides are in `src/db/seed-data/more/`. Raise `LIBRARY_VERSION` in `src/shared/library.ts` after adding guides.
+
+**Before a public launch:** ask a qualified doctor to review the guides and first-aid steps.
 
 ## Optional settings
 

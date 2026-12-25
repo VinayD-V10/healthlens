@@ -307,7 +307,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="border-t border-white/10">
           <div className="container-page py-5 flex flex-col sm:flex-row gap-2 justify-between text-sm text-white/50">
             <span>© {new Date().getFullYear()} HealthLens</span>
-            <span>Content reviewed against WHO, NHS and NIH public guidance.</span>
+            <span>General health information. Not yet reviewed by a doctor.</span>
           </div>
         </div>
       </footer>

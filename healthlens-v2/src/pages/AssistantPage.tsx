@@ -86,7 +86,16 @@ export function AssistantPage() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+    const box = scrollRef.current;
+    if (!box) return;
+    // Show the start of a new answer, because any emergency advice comes first.
+    const last = messages[messages.length - 1];
+    const items = box.querySelectorAll<HTMLElement>('[data-message]');
+    const el = items[items.length - 1];
+    const top = last?.role === 'assistant' && !sending && messages.length > 1 && el
+      ? box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 12
+      : box.scrollHeight;
+    box.scrollTo({ top, behavior: 'smooth' });
   }, [messages, sending]);
 
   const send = async (text: string) => {
@@ -143,7 +152,7 @@ export function AssistantPage() {
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6" aria-live="polite">
           {messages.map((msg, i) =>
             msg.role === 'user' ? (
-              <div key={i} className="flex justify-end">
+              <div data-message key={i} className="flex justify-end">
                 <div className="max-w-[85%] rounded-2xl rounded-br-md bg-teal-600 text-white px-4 py-3 leading-relaxed whitespace-pre-wrap">{msg.content}</div>
               </div>
             ) : (

@@ -81,7 +81,7 @@ export function HomePage() {
   return (
     <div>
       {/* ───────────── Hero ───────────── */}
-      <section className="relative bg-ink text-white overflow-hidden">
+      <section className="relative bg-ink text-white overflow-hidden focus-within:overflow-visible focus-within:z-20">
         <div className="absolute inset-0 grid-paper" aria-hidden="true" />
         <div className="relative container-page pt-14 pb-20 sm:pt-20 sm:pb-28 grid lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
           <div className="max-w-2xl">
@@ -92,7 +92,7 @@ export function HomePage() {
               Clear guides to {data?.counts.diseaseCount ?? 'common'} conditions — what causes them, what to watch
               for, and when to see a doctor. No jargon, no scare stories.
             </p>
-            <div className="mt-9 animate-rise [animation-delay:180ms]">
+            <div className="relative z-30 mt-9 animate-rise [animation-delay:180ms]">
               <LiveSearch variant="hero" />
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-2 text-sm animate-rise [animation-delay:260ms]">
@@ -154,7 +154,7 @@ export function HomePage() {
       {error && (
         <div className="container-page mt-8">
           <p className="rounded-xl border border-red-200 bg-red-50 text-red-800 px-4 py-3">
-            The health library could not be loaded. Check that the HealthLens server is running, then refresh the page.
+            The health library could not be loaded. Check your internet connection, then refresh the page.
           </p>
         </div>
       )}
@@ -202,7 +202,7 @@ export function HomePage() {
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800">
-          {(data?.categories ?? Array.from({ length: 8 }, () => null)).map((cat, i) =>
+          {(data?.categories ?? Array.from({ length: 14 }, () => null)).map((cat, i) =>
             cat ? (
               <div key={cat.id} className="bg-white dark:bg-slate-900 p-6 flex flex-col">
                 <Link to={`/categories/${cat.slug}`} className="group flex items-start gap-3">
@@ -270,7 +270,7 @@ export function HomePage() {
       <section className="container-page mt-20 grid lg:grid-cols-[1.5fr_1fr] gap-8">
         <div>
           <div className="flex items-end justify-between gap-4 mb-5">
-            <h2 className="font-display text-3xl font-bold text-ink dark:text-white">Most read guides</h2>
+            <h2 className="font-display text-3xl font-bold text-ink dark:text-white">Start with these guides</h2>
             <Link to="/search" className="font-semibold text-teal-700 dark:text-teal-300 hover:underline underline-offset-4">
               Search all
             </Link>

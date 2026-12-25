@@ -8,6 +8,7 @@ import authRoutes from './src/server/routes/authRoutes.ts';
 import healthRoutes from './src/server/routes/healthRoutes.ts';
 import userRoutes from './src/server/routes/userRoutes.ts';
 import adminRoutes from './src/server/routes/adminRoutes.ts';
+import aiHandler from './api/ai.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,6 +37,8 @@ async function startServer() {
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, database: usingExternalPostgres ? 'postgres' : 'embedded', ai: Boolean(process.env.GEMINI_API_KEY?.trim() && process.env.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY') });
   });
+
+  app.all('/api/ai', aiHandler);
 
   // Mount HealthLens REST APIs
   app.use('/api/auth', authRoutes);

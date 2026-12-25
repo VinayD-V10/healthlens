@@ -16,6 +16,7 @@ import {
   symptoms,
 } from '../../db/schema.ts';
 import { AuthRequest, optionalAuth } from '../middleware/auth.ts';
+import { findDiseases } from '../services/librarySearch.ts';
 import { askHealthAssistant } from '../services/geminiService.ts';
 
 const router = Router();
@@ -236,48 +237,32 @@ router.get('/diseases', optionalAuth, async (req: AuthRequest, res) => {
       if (cat) categoryFilterId = cat.id;
     }
 
-    // Match diseases by name, summary, intro, causes, or linked symptom name
-    let matchingIdsFromSymptoms: number[] = [];
+    let rows;
+    let understood;
     if (rawQuery) {
-      const symMatches = await db
-        .select({ diseaseId: diseaseSymptoms.diseaseId })
-        .from(diseaseSymptoms)
-        .innerJoin(symptoms, eq(diseaseSymptoms.symptomId, symptoms.id))
-        .where(ilike(symptoms.name, `%${rawQuery}%`));
-      matchingIdsFromSymptoms = symMatches.map((m) => m.diseaseId);
+      const also = typeof req.query.also === 'string' ? req.query.also.split('|').filter(Boolean).slice(0, 8) : [];
+      const { hits, info } = await findDiseases(rawQuery, also);
+      understood = { symptomSlugs: info.symptomSlugs, corrections: info.corrections };
+      rows = hits
+        .filter((h) => categoryFilterId === null || h.item.category.id === categoryFilterId)
+        .map((h) => ({ disease: h.item.disease, category: h.item.category, matchedSymptoms: h.matchedSymptoms }));
+    } else {
+      rows = await db
+        .select({
+          disease: diseases,
+          category: {
+            id: categories.id,
+            name: categories.name,
+            slug: categories.slug,
+            iconName: categories.iconName,
+            colorTheme: categories.colorTheme,
+          },
+        })
+        .from(diseases)
+        .innerJoin(categories, eq(diseases.categoryId, categories.id))
+        .where(categoryFilterId !== null ? eq(diseases.categoryId, categoryFilterId) : undefined)
+        .orderBy(desc(diseases.viewCount), diseases.id);
     }
-
-    const conditions = [];
-    if (categoryFilterId !== null) {
-      conditions.push(eq(diseases.categoryId, categoryFilterId));
-    }
-    if (rawQuery) {
-      const pattern = `%${rawQuery}%`;
-      const textOr = or(
-        ilike(diseases.name, pattern),
-        ilike(diseases.summary, pattern),
-        ilike(diseases.introduction, pattern),
-        ilike(diseases.causes, pattern),
-        matchingIdsFromSymptoms.length > 0 ? inArray(diseases.id, matchingIdsFromSymptoms) : sql`false`
-      );
-      conditions.push(textOr);
-    }
-
-    const rows = await db
-      .select({
-        disease: diseases,
-        category: {
-          id: categories.id,
-          name: categories.name,
-          slug: categories.slug,
-          iconName: categories.iconName,
-          colorTheme: categories.colorTheme,
-        },
-      })
-      .from(diseases)
-      .innerJoin(categories, eq(diseases.categoryId, categories.id))
-      .where(conditions.length > 0 ? and(...conditions) : undefined)
-      .orderBy(desc(diseases.viewCount), diseases.name);
 
     // Log privacy-anonymous search query when user performs an intentional search
     const canLogAnalytics = req.dbUser ? req.dbUser.analyticsConsent : true;
@@ -296,8 +281,12 @@ router.get('/diseases', optionalAuth, async (req: AuthRequest, res) => {
     }
 
     return res.json({
-      diseases: rows.map((r) => serializeDisease(r.disease, r.category)),
+      diseases: rows.map((r) => ({
+        ...serializeDisease(r.disease, r.category),
+        matchedSymptoms: 'matchedSymptoms' in r ? r.matchedSymptoms : undefined,
+      })),
       total: rows.length,
+      understood,
     });
   } catch (error) {
     console.error('Disease search failed:', error);

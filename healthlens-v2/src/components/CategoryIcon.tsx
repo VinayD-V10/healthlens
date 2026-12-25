@@ -1,10 +1,16 @@
 import {
   Activity,
   Apple,
+  Baby,
   Brain,
+  Droplets,
+  Eye,
+  Flower,
   Heart,
   Leaf,
+  Ribbon,
   ShieldAlert,
+  Siren,
   Sparkles,
   Stethoscope,
   Wind,
@@ -60,6 +66,18 @@ export function CategoryIcon({
         return <Leaf className={iconClass} />;
       case 'Stethoscope':
         return <Stethoscope className={iconClass} />;
+      case 'Baby':
+        return <Baby className={iconClass} />;
+      case 'Droplets':
+        return <Droplets className={iconClass} />;
+      case 'Eye':
+        return <Eye className={iconClass} />;
+      case 'Flower':
+        return <Flower className={iconClass} />;
+      case 'Ribbon':
+        return <Ribbon className={iconClass} />;
+      case 'Siren':
+        return <Siren className={iconClass} />;
       default:
         return <Activity className={iconClass} />;
     }

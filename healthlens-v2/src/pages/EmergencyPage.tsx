@@ -1,8 +1,9 @@
 import { AlertTriangle, HeartPulse, PhoneCall, ShieldAlert, Wind } from 'lucide-react';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer';
+import { FirstAidGuides } from '../components/FirstAidGuides';
 
 const NUMBERS = [
-  { region: 'India', items: [['112', 'All emergencies'], ['108', 'Ambulance'], ['14416', 'Tele-MANAS (mental health, 24/7)']] },
+  { region: 'India', items: [['112', 'All emergencies'], ['108', 'Ambulance'], ['14416', 'Tele-MANAS (mental health, 24/7)'], ['1800116117', 'Poison helpline, AIIMS Delhi (24/7)']] },
   { region: 'EU & many countries', items: [['112', 'All emergencies']] },
   { region: 'United States & Canada', items: [['911', 'All emergencies'], ['988', 'Suicide & crisis line']] },
   { region: 'United Kingdom', items: [['999', 'Emergencies'], ['111', 'NHS urgent advice']] },
@@ -78,7 +79,7 @@ export function EmergencyPage() {
                 {group.items.map(([num, label]) => (
                   <li key={num + label}>
                     <a href={`tel:${num}`} className="group flex items-baseline gap-3">
-                      <span className="font-display text-3xl font-extrabold text-alert tabular-nums group-hover:underline underline-offset-4">{num}</span>
+                      <span className="font-display text-2xl font-extrabold text-alert tabular-nums group-hover:underline underline-offset-4">{num}</span>
                       <span className="text-[0.95rem] text-slate-700 dark:text-slate-300">{label}</span>
                     </a>
                   </li>
@@ -89,6 +90,9 @@ export function EmergencyPage() {
         </div>
       </section>
 
+      <FirstAidGuides />
+
+      <h2 className="font-display text-2xl font-bold text-ink dark:text-white">Warning signs to know</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {EMERGENCY_SIGNS.map((group) => {
           const Icon = group.icon;

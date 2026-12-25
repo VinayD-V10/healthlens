@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Loader2, Search, TriangleAlert } from 'lucide-react';
 import { api } from '../services/api';
 import type { Disease } from '../types/health';
+import { findFirstAid } from '../shared/firstAid.ts';
 import { CategoryIcon } from './CategoryIcon';
 
 interface LiveSearchProps {
@@ -27,6 +28,7 @@ export function LiveSearch({
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [symptomSlugs, setSymptomSlugs] = useState<string[]>([]);
 
   useEffect(() => {
     if (autoFocus) inputRef.current?.focus();
@@ -43,9 +45,10 @@ export function LiveSearch({
     const ctrl = new AbortController();
     const t = window.setTimeout(() => {
       api
-        .get<{ diseases: Disease[] }>('/diseases', { params: { q }, signal: ctrl.signal })
+        .get<{ diseases: Disease[]; understood?: { symptomSlugs: string[] } }>('/diseases', { params: { q }, signal: ctrl.signal })
         .then((res) => {
           setResults(res.data.diseases.slice(0, 6));
+          setSymptomSlugs(res.data.understood?.symptomSlugs ?? []);
           setActive(-1);
         })
         .catch(() => {})
@@ -86,6 +89,7 @@ export function LiveSearch({
 
   const hero = variant === 'hero';
   const showPanel = open && query.trim().length >= 2;
+  const firstAid = showPanel ? findFirstAid(query, symptomSlugs)[0] : undefined;
 
   return (
     <div className="relative w-full">
@@ -132,6 +136,17 @@ export function LiveSearch({
           role="listbox"
           className="absolute z-50 left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden text-left"
         >
+          {firstAid && (
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => go(`/emergency#${firstAid.id}`)}
+              className="w-full flex items-center gap-3 px-4 py-3 text-left bg-rose-700 text-white font-semibold cursor-pointer"
+            >
+              <TriangleAlert className="w-5 h-5 shrink-0" />
+              <span>{firstAid.id === 'mental-health' ? 'Help is available now: 14416' : `Happening now? First aid: ${firstAid.title}`}</span>
+            </button>
+          )}
           {loading && results.length === 0 && (
             <div className="flex items-center gap-2 px-5 py-4 text-sm text-slate-500">
               <Loader2 className="w-4 h-4 animate-spin" /> Looking through the library…
@@ -139,7 +154,7 @@ export function LiveSearch({
           )}
           {!loading && results.length === 0 && (
             <div className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300">
-              No guide matches “{query.trim()}” yet. Press Enter to search articles and symptoms too.
+              No guide matches “{query.trim()}” yet. Try the main symptom, such as “fever” or “pet dard”.
             </div>
           )}
           {results.map((d, i) => (

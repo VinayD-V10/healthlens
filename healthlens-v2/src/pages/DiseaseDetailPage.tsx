@@ -193,7 +193,7 @@ export function DiseaseDetailPage() {
       <header className="max-w-4xl">
         <div className="flex items-center gap-3">
           <CategoryIcon iconName={disease.category?.iconName} colorTheme={disease.category?.colorTheme} size="lg" />
-          <span className="text-sm text-slate-500 dark:text-slate-400">Reviewed {new Date(disease.lastReviewedAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>
+          <span className="text-sm text-slate-500 dark:text-slate-400">Updated {new Date(disease.lastReviewedAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>
         </div>
         <h1 className="mt-4 font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold leading-[1.05] tracking-[-0.025em] text-ink dark:text-white">
           {disease.name}

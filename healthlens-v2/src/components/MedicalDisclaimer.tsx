@@ -16,8 +16,8 @@ export function MedicalDisclaimer({ compact = false }: { compact?: boolean }) {
         <span className="font-medium text-slate-900 dark:text-slate-100">
           Medical Education Notice:{' '}
         </span>
-        HealthLens provides health education and general information. It does not replace
-        professional medical advice, diagnosis or treatment.
+        HealthLens gives general health information that has not yet been reviewed by a doctor. It does
+        not replace medical advice, diagnosis or treatment. In an emergency, call 112 or 108.
       </div>
       <Link
         to="/emergency"

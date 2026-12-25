@@ -2,11 +2,23 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import crypto from 'crypto';
+import {defineConfig, type Plugin} from 'vite';
 
 export default defineConfig(() => {
   return {
     plugins: [
+      // Writes sw.js, which saves the website on the phone so guides and first aid open without internet.
+      {
+        name: 'healthlens-offline',
+        apply: 'build' as const,
+        generateBundle(_options: unknown, bundle: Record<string, unknown>) {
+          const files = ['/', '/favicon.svg', ...Object.keys(bundle).filter((f) => f.startsWith('assets/')).map((f) => `/${f}`)];
+          const version = crypto.createHash('sha256').update(files.join()).digest('hex').slice(0, 12);
+          const template = fs.readFileSync(path.resolve(import.meta.dirname, 'src/sw-template.js'), 'utf8');
+          this.emitFile({ type: 'asset', fileName: 'sw.js', source: template.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files)) });
+        },
+      } as Plugin,
       react(),
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like

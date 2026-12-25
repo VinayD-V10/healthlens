@@ -268,7 +268,7 @@ export const SEED_DISEASES: SeedDisease[] = [
     whenToSeeDoctor: 'See a doctor if you have burning or frequent urination, especially if you are pregnant, male, or symptoms last more than 2 days.',
     emergencySigns: ['High fever with shivering', 'Pain in the back or side below the ribs', 'Vomiting', 'Confusion in older adults'],
     sources: [NHS('urinary-tract-infections-utis', 'Urinary tract infections'), MEDLINE('urinarytractinfections', 'Urinary tract infections')],
-    symptoms: [['painful-urination', 'common'], ['frequent-urination', 'common'], ['cloudy-urine', 'common'], ['abdominal-pain', 'occasional'], ['fever', 'severe']],
+    symptoms: [['painful-urination', 'common'], ['frequent-urination', 'common'], ['cloudy-urine', 'common'], ['abdominal-pain', 'occasional'], ['fever', 'severe'], ['blood-in-urine', 'occasional']],
   },
 
   // ───────────── Brain & Mental Health ─────────────
