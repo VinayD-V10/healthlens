@@ -78,8 +78,8 @@ export function EmergencyPage() {
               <ul className="mt-3 space-y-2">
                 {group.items.map(([num, label]) => (
                   <li key={num + label}>
-                    <a href={`tel:${num}`} className="group flex items-baseline gap-3">
-                      <span className="font-display text-2xl font-extrabold text-alert tabular-nums group-hover:underline underline-offset-4">{num}</span>
+                    <a href={`tel:${num}`} className="group flex flex-wrap items-baseline gap-x-3">
+                      <span className="font-display text-2xl font-extrabold text-alert tabular-nums whitespace-nowrap group-hover:underline underline-offset-4">{num.length > 9 ? num.replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3") : num}</span>
                       <span className="text-[0.95rem] text-slate-700 dark:text-slate-300">{label}</span>
                     </a>
                   </li>
