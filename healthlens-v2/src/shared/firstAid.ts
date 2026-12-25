@@ -19,6 +19,8 @@ export interface FirstAidGuide {
   symptoms: string[];
   /** Matches urgent wording that symptoms do not cover. */
   pattern?: RegExp;
+  /** Usually not an emergency, so the page does not lead with "Call 112". */
+  calm?: boolean;
   guide?: string;
 }
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Bookmark, BookmarkCheck, GitCompareArrows, Search, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Bookmark, BookmarkCheck, GitCompareArrows, Search, Sparkles, X, HeartPulse } from 'lucide-react';
 import { api, askAi, hasAi, type AiSearch } from '../services/api';
 import type { Category, Disease } from '../types/health';
 import { useAuth } from '../context/AuthContext';
@@ -353,6 +353,13 @@ export function SearchPage() {
                   >
                     <span>Read full guide</span>
                     <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    to={`/diseases/${disease.slug}#first-aid`}
+                    className="inline-flex items-center gap-1.5 min-h-11 px-3 -my-2 rounded-xl text-sm font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                  >
+                    <HeartPulse className="w-4 h-4" />
+                    <span>First aid</span>
                   </Link>
                 </div>
               </article>

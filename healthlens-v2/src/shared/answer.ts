@@ -1,5 +1,6 @@
 import type { SearchHit } from './smartSearch.ts';
 import { findFirstAid } from './firstAid.ts';
+import { firstAidFor } from './diseaseFirstAid.ts';
 
 /** The parts of a guide that the library assistant quotes from. */
 export interface AnswerDoc {
@@ -40,6 +41,9 @@ export function answerFromHits(question: string, hits: SearchHit<AnswerDoc>[], s
 
   if (!top) {
     if (!aid.length) parts.push('I could not match that to a guide. Try naming the main symptom, how long it has lasted, and the part of the body.');
+  } else if (/first[- ]?aid|what (to|should i|do i|can i) do|kya kar|pratham/.test(q) && !aid.length) {
+    const g = firstAidFor(top.slug)[0];
+    parts.push(`**First aid: ${g.title}**`, g.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'), `**Do not:**\n${bullets(g.avoid)}`, `Full guide: /diseases/${top.slug}`);
   } else if (/prevent|avoid|protect|reduce risk|bachav/.test(q)) {
     parts.push(`**Lowering your risk of ${top.name}**`, bullets(top.preventionMethods.slice(0, 5)), `Full guide: /diseases/${top.slug}`);
   } else if (/treat|cure|medicine|medication|manage|ilaj|dawa/.test(q)) {

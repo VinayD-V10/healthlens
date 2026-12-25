@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   ArrowRight,
   Bookmark,
@@ -21,8 +21,11 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer';
+import { DiseaseFirstAid } from '../components/DiseaseFirstAid';
+import { firstAidFor } from '../shared/diseaseFirstAid.ts';
 
 const SECTIONS = [
+  { id: 'first-aid', label: 'First aid' },
   { id: 'overview', label: 'Overview' },
   { id: 'symptoms', label: 'Symptoms' },
   { id: 'causes', label: 'Causes & risks' },
@@ -48,13 +51,14 @@ function SectionTitle({ id, children }: { id: string; children: React.ReactNode 
 
 export function DiseaseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { hash } = useLocation();
   const { isDiseaseSaved, toggleBookmark, compareSlugs, toggleCompareSlug } = useAuth();
   const { showToast } = useToast();
   const [disease, setDisease] = useState<Disease | null>(null);
   const [related, setRelated] = useState<Disease[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [activeSection, setActiveSection] = useState('overview');
+  const [activeSection, setActiveSection] = useState('first-aid');
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
@@ -78,6 +82,13 @@ export function DiseaseDetailPage() {
       document.title = 'HealthLens — Understand diseases, symptoms and prevention in plain English';
     };
   }, [slug]);
+
+  // Links such as /diseases/burns#first-aid open at that section once the guide has loaded
+  useEffect(() => {
+    if (!disease || !hash) return;
+    const t = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }), 60);
+    return () => window.clearTimeout(t);
+  }, [disease, hash]);
 
   // Highlight the section currently on screen in the "On this page" list
   useEffect(() => {
@@ -126,6 +137,8 @@ export function DiseaseDetailPage() {
     (g) => g.items.length > 0
   );
 
+  const firstAid = firstAidFor(disease.slug, symptoms.map((s) => s.slug));
+
   const share = async () => {
     const url = window.location.href;
     try {
@@ -154,11 +167,12 @@ export function DiseaseDetailPage() {
     const text = [
       disease.name,
       disease.summary,
+      'Get emergency help if: ' + disease.emergencySigns.join('. '),
+      `First aid. ${firstAid[0].title}: ` + firstAid[0].steps.join(' ') + ' Avoid: ' + firstAid[0].avoid.join(' '),
       disease.introduction,
       'Common symptoms: ' + symptoms.map((s) => s.name).join(', '),
       'Prevention: ' + disease.preventionMethods.join('. '),
       'When to see a doctor: ' + disease.whenToSeeDoctor,
-      'Get emergency help if: ' + disease.emergencySigns.join('. '),
     ].join('. ');
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.95;
@@ -242,9 +256,14 @@ export function DiseaseDetailPage() {
             <h2 id="urgent-title" className="flex items-center gap-2.5 font-display text-xl sm:text-2xl font-bold text-alert">
               <TriangleAlert className="w-6 h-6 shrink-0" /> Get emergency help if you notice
             </h2>
-            <a href="tel:112" className="inline-flex items-center h-10 px-4 rounded-xl bg-alert text-white text-sm font-semibold hover:bg-red-700">
-              Call 112
-            </a>
+            <div className="flex flex-wrap gap-2">
+              <a href="tel:112" className="inline-flex items-center h-11 px-4 rounded-xl bg-alert text-white text-sm font-semibold hover:bg-red-700">
+                Call 112
+              </a>
+              <a href="#first-aid" className="inline-flex items-center h-11 px-4 rounded-xl border border-alert/50 text-alert text-sm font-semibold hover:bg-alert/10">
+                First-aid steps
+              </a>
+            </div>
           </div>
           <ul className="mt-4 grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
             {disease.emergencySigns.map((sign) => (
@@ -283,6 +302,11 @@ export function DiseaseDetailPage() {
 
         {/* Main content */}
         <div className="min-w-0 space-y-14 max-w-[46rem]">
+          <section className="space-y-4">
+            <SectionTitle id="first-aid">First aid: what to do now</SectionTitle>
+            <DiseaseFirstAid guides={firstAid} />
+          </section>
+
           <section className="space-y-4">
             <SectionTitle id="overview">Overview</SectionTitle>
             <p className="text-lg leading-[1.75] text-slate-800 dark:text-slate-200">{disease.introduction}</p>

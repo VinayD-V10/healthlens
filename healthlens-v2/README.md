@@ -37,7 +37,7 @@ Set the project's Root Directory to `healthlens-v2`. Vercel then builds the site
 - **AI search and answers:** add `GEMINI_API_KEY` under *Settings → Environment Variables* in Vercel, then redeploy. The words people type are sent to Google Gemini, so say this in your privacy notice.
 - **Accounts, saved guides, feedback and the admin dashboard** turn on when a PostgreSQL database is connected in Vercel under *Storage* and the site is redeployed. `api/index.js` runs the Express server there. The build creates the tables and loads the library.
 
-Search wording is in `src/shared/symptomPhrases.ts`, first-aid steps are in `src/shared/firstAid.ts` and added guides are in `src/db/seed-data/more/`. Raise `LIBRARY_VERSION` in `src/shared/library.ts` after adding guides.
+Search wording is in `src/shared/symptomPhrases.ts`, first-aid steps are in `src/shared/firstAid.ts` and `moreFirstAid.ts`, matched to conditions in `diseaseFirstAid.ts`, and added guides are in `src/db/seed-data/more/`. Raise `LIBRARY_VERSION` in `src/shared/library.ts` after adding guides.
 
 **Before a public launch:** ask a qualified doctor to review the guides and first-aid steps.
 
